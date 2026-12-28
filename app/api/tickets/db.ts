@@ -74,3 +74,32 @@ export async function createTicket(input: {
   if (error) throw new Error(error.message);
   return toTicket(data as TicketRow);
 }
+
+export type Reply = {
+  id: number;
+  ticket_id: number;
+  body: string;
+  created_at: string;
+};
+
+export async function createReply(input: {
+  ticketId: number;
+  body: string;
+}): Promise<Reply> {
+  const { data, error } = await getSupabase()
+    .from("replies")
+    .insert({
+      ticket_id: input.ticketId,
+      body: input.body,
+    })
+    .select("id, ticket_id, body, created_at")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return {
+    id: Number(data.id),
+    ticket_id: Number(data.ticket_id),
+    body: data.body,
+    created_at: data.created_at,
+  };
+}

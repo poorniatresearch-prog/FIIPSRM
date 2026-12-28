@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendTicketRaisedEmail } from "@/lib/email";
 import type { TicketPriority } from "@/lib/tickets";
 import { createTicket, listTickets } from "./db";
 
@@ -48,6 +49,16 @@ export async function POST(request: Request) {
 
   try {
     const ticket = await createTicket({ title, description, priority });
+
+    try {
+      await sendTicketRaisedEmail(ticket);
+    } catch (emailError) {
+      console.error(
+        `Failed to send email for ticket ${ticket.id}:`,
+        emailError instanceof Error ? emailError.message : emailError,
+      );
+    }
+
     return NextResponse.json(ticket, { status: 201 });
   } catch (error) {
     console.error(
