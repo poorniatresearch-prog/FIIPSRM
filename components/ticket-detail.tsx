@@ -1,13 +1,8 @@
-"use client";
-
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { useTickets } from "@/lib/ticket-store";
+import type { Ticket } from "@/lib/tickets";
 
-export function TicketDetail({ id }: { id: string }) {
-  const { tickets } = useTickets();
-  const ticket = tickets.find((item) => String(item.id) === id);
-
+export function TicketDetail({ ticket }: { ticket: Ticket | null }) {
   if (!ticket) {
     return (
       <main className="min-h-screen bg-white px-6 py-10 text-gray-900">

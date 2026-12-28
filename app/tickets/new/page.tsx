@@ -2,29 +2,56 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useTickets } from "@/lib/ticket-store";
 import type { TicketPriority } from "@/lib/tickets";
 
 const priorities: TicketPriority[] = ["Low", "Medium", "High"];
 
 export default function NewTicketPage() {
   const router = useRouter();
-  const { addTicket } = useTickets();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TicketPriority>("Medium");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
 
     if (title.trim() === "") {
       setError("Please enter a title");
       return;
     }
 
-    addTicket({ title: title.trim(), description, priority });
-    router.push("/");
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          description,
+          priority,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        setError(
+          data?.error === "Please enter a title"
+            ? "Please enter a title"
+            : "Could not create ticket. Please try again.",
+        );
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch {
+      setError("Could not create ticket. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -92,9 +119,10 @@ export default function NewTicketPage() {
 
           <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+            disabled={submitting}
+            className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            Submit
+            {submitting ? "Submitting..." : "Submit"}
           </button>
         </form>
       </div>
