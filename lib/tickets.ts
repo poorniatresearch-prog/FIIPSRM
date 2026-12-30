@@ -8,6 +8,7 @@ export type Ticket = {
   description: string;
   status: TicketStatus;
   priority: TicketPriority;
+  assigned_to?: number | null;
 };
 
 export const tickets: Ticket[] = [
