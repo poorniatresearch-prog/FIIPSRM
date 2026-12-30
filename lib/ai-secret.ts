@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 function getKey(): Buffer {
-  const value = process.env.SETTINGS_SECRET;
+  const value = process.env.SETTINGS_SECRET?.trim();
   if (!value || !/^[0-9a-fA-F]{64}$/.test(value)) {
     throw new Error("SETTINGS_SECRET must be 64 hex characters");
   }

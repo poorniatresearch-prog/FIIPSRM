@@ -84,7 +84,10 @@ export async function POST(request: Request) {
       error instanceof Error ? error.message : error,
     );
     return NextResponse.json(
-      { error: "Could not save settings. Check the server settings." },
+      {
+        error:
+          "Could not save settings. Make sure SETTINGS_SECRET is set in Vercel as 64 hex characters.",
+      },
       { status: 500 },
     );
   }

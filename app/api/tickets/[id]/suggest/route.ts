@@ -87,7 +87,10 @@ export async function POST(
       error instanceof Error ? error.message : error,
     );
     return NextResponse.json(
-      { error: "Could not read the AI key. Check Settings." },
+      {
+        error:
+          "Could not read the saved AI key. Make sure SETTINGS_SECRET in Vercel is the same 64-character hex key used to save it, then save the key again in Settings.",
+      },
       { status: 500 },
     );
   }
